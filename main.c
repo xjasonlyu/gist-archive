@@ -17,13 +17,13 @@ void clear_screen();
 
 void format_screen();
 
-NODE *load_data(NODE *, FILE *);
-
 void input(char *str);
+
+NODE *load_data(NODE *, FILE *);
 
 int main() {
     NODE *head = NULL;
-    // NODE *temp = NULL;
+
     FILE *fp;
 
     // basic variables
@@ -292,9 +292,11 @@ void show_version() {
 
 void clear_screen() {
 #if defined(_WIN32) || defined(__MINGW32__)
+    // For Microsoft Windows (MS)
     system("cls");
 #elif defined(__unix__) || defined(__posix__) \
  || defined(__linux__) || defined(__APPLE__)
+    // For Unix liked system
     system("clear");
 #endif
 }
@@ -302,6 +304,16 @@ void clear_screen() {
 void format_screen() {
     clear_screen();
     show_menu();
+}
+
+void input(char *str) {
+    if (fgets(str, MAX_STR_LEN, stdin) != NULL) {
+        size_t len = strlen(str);
+        // removing trailing newline
+        if (len > 0 && str[len - 1] == '\n') {
+            str[--len] = '\0';
+        }
+    }
 }
 
 NODE *load_data(NODE *head, FILE *fp) {
@@ -316,14 +328,4 @@ NODE *load_data(NODE *head, FILE *fp) {
         head = Append(head, student);
     }
     return head;
-}
-
-void input(char *str) {
-    if (fgets(str, MAX_STR_LEN, stdin) != NULL) {
-        size_t len = strlen(str);
-        // removing trailing newline
-        if (len > 0 && str[len - 1] == '\n') {
-            str[--len] = '\0';
-        }
-    }
 }
