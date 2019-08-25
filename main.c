@@ -60,6 +60,13 @@ int main() {
                 input(str);
                 id = atoi(str);
 
+                if (SearchByID(head, id) != NULL) {
+                    // clear screen
+                    format_screen();
+                    printf("无法添加：学号为%d的学生已存在\n", id);
+                    break;
+                }
+
                 printf("添加学生 姓名：");
                 input(str);
                 strcpy(name, str);
@@ -178,7 +185,16 @@ int main() {
                 if (subCmd == 1) {
                     printf("修改学号（旧学号 %d）：", student.id);
                     input(str);
-                    student.id = atoi(str);
+                    int _id;
+                    _id = atoi(str);
+
+                    if (SearchByID(head, _id) != NULL) {
+                        // clear screen
+                        format_screen();
+                        printf("无法修改：学号为%d的学生已存在\n", _id);
+                        break;
+                    }
+                    student.id = _id;
                 } else if (subCmd == 2) {
                     printf("修改姓名（旧姓名 %s）：", student.name);
                     input(str);
