@@ -35,13 +35,15 @@ int main() {
     char name[MAX_STR_LEN];
     char gender[MAX_STR_LEN];
 
-    // open file
-    fp = fopen(_DATA_FILE_, "rb");
+    // open file or create file
+    fp = fopen(_DATA_FILE_, "ab+");
     if (fp == NULL) {
         printf("cannot open file");
-        exit(1);
+        exit(EXIT_FAILURE);
     }
 
+    // re-open in read mode
+    fp = freopen(_DATA_FILE_, "rb", fp);
     // load data from file
     head = load_data(head, fp);
 
@@ -239,7 +241,7 @@ int main() {
         }
 
         // re-open file and write
-        freopen(_DATA_FILE_, "wb", fp);
+        fp = freopen(_DATA_FILE_, "wb", fp);
         Sort(head);
         Print(head, fp, 0);
     }
@@ -317,11 +319,17 @@ void input(char *str) {
 }
 
 NODE *load_data(NODE *head, FILE *fp) {
+    // variables
+    STUDENT student;
+#if defined(_WIN32) || defined(__MINGW32__)
+    char line[MAX_STR_LEN];
+    while ((fgets(line, MAX_STR_LEN, fp)) != NULL) {
+#elif defined(__unix__) || defined(__posix__) \
+ || defined(__linux__) || defined(__APPLE__)
     char *line = NULL;
     size_t len = 0;
-    STUDENT student;
-
     while ((getline(&line, &len, fp)) >= 0) {
+#endif
         sscanf(line, "%d\t%s\t%s\t%d\t%d\t%d\n",
                &student.id, student.name, student.gender,
                &student.chi, &student.eng, &student.math);
