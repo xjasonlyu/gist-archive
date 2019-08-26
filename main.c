@@ -56,6 +56,9 @@ int main() {
         cmd = atoi(str);
         switch (cmd) {
             case 1:
+                // clear screen
+                format_screen();
+
                 printf("添加学生 学号：");
                 input(str);
                 id = atoi(str);
@@ -95,19 +98,16 @@ int main() {
                 student.math = math;
                 head = Append(head, student);
 
-                // clear screen
-                format_screen();
-
                 // success
                 printf("学生添加成功！ 学号：%d 姓名：%s\n", id, name);
                 break;
             case 2:
+                // clear screen
+                format_screen();
+
                 printf("输入需要删除的学生 学号：");
                 input(str);
                 id = atoi(str);
-
-                // clear screen
-                format_screen();
 
                 // delete from linked list
                 flag = Delete(&head, id);
@@ -162,6 +162,9 @@ int main() {
                 }
                 break;
             case 4:
+                // clear screen
+                format_screen();
+
                 printf("输入需要修改的学生 学号：");
                 input(str);
                 id = atoi(str);
@@ -216,9 +219,6 @@ int main() {
                     input(str);
                     student.math = atoi(str);
                 }
-
-                // clear screen
-                format_screen();
 
                 Delete(&head, id);
                 head = Append(head, student);
