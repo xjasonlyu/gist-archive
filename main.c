@@ -245,6 +245,9 @@ int main() {
                 show_version();
                 break;
             case 7:
+                // clear screen
+                format_screen();
+
                 // exit
                 printf("退出系统...\n");
                 goto exit;
