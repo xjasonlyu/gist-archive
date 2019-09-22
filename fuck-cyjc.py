@@ -55,7 +55,7 @@ class WATCHER:
         for _id in self.course_list:
             # course id
             self.id = _id
-            print("New chapter: {:03d}".format(_id-137))
+            print("New chapter: {:03d}".format(_id))
 
             # login site
             result = self.checkOnline()
@@ -72,6 +72,9 @@ class WATCHER:
 
             # start watching
             courseList = self.getList()
+            if not len(courseList):
+                print("courseList is empty!")
+                continue
 
             unfinished_courses = []
             for course in courseList:
@@ -196,6 +199,8 @@ class WATCHER:
         if type(data) != dict:
             raise TypeError("{} is not dict".format(type(data)))
 
+        # print("DEBUG -> LIST:", data)
+
         courseStr = data.get("scoList")
         if not courseStr:
             raise Exception("fuck it, get course error")
@@ -284,8 +289,16 @@ class WATCHER:
         print("START: auto watch from {:.1f}s".format(location))
 
         videoLength = 60 * float(course['finishLength'])
+
+        if location > videoLength:
+            print("DETECTED: location > videoLength, reset location to zero")
+            location = 0.0
+
+        random_offset = random.uniform(60.0, 90.0)
+        print("ALL WATCH LENGTH: {:.1f}s".format(videoLength + random_offset))
+
         # loop started
-        while location < videoLength:
+        while location < videoLength + random_offset:
             period = self.commit_time - 1 + random.uniform(1.0, 2.0)
 
             # sleep for a period
@@ -294,8 +307,8 @@ class WATCHER:
                 doCheck()
 
             location += period
-            if location > videoLength:
-                location = videoLength
+            if location > videoLength + random_offset:
+                location = videoLength + random_offset
 
             # data
             payload = commitData
@@ -324,7 +337,7 @@ def main():
         account = ""
         password = ""
         school_id = 4
-        course_range = range(138, 193)
+        course_range = range(138, 150)
         ###
 
         w = WATCHER(account, password, school_id, course_range)
