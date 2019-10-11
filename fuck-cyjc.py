@@ -9,7 +9,6 @@ import pickle
 import random
 import demjson
 import requests
-import threading
 
 from io import BytesIO
 from PIL import Image
