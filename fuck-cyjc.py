@@ -1,5 +1,18 @@
 #!/usr/bin/env python3
-# -*- coding: UTF-8 -*-
+#
+# 杭电两学分创业基础刷课脚本
+# 仅自用并测试过杭电平台，其他平台可用性未知
+#
+# 脚本作者：xjasonlyu
+# 脚本地址：https://gist.github.com/xjasonlyu/cc0c3cf3b12930d3a2256d9e1b300e64
+#
+# 使用方式：
+# - python3 fuck-cyjc.py
+#
+# 1. 可以直接修改main函数中的`account`和`password`参数
+# 2. 或者也可以直接运行，在提示中输入参数信息（输入密码时没有显示是正常的）
+# 3. 默认是3-8周的章节，可以修改main里的range自定义范围
+#
 
 import os
 import sys
@@ -7,23 +20,28 @@ import json
 import time
 import pickle
 import random
+import getpass
+import os.path as op
+from io import BytesIO
+from urllib.parse import urlencode
+
+# Third-party library, installation required
 import demjson
 import requests
-
-from io import BytesIO
 from PIL import Image
 from retrying import retry
-from urllib.parse import urlencode
 
 
 def retry_if_not_keyboard_interrupt(exception):
     return not isinstance(exception, KeyboardInterrupt)
 
 
+__SESSION__ = "cookie.session"
+
 class WATCHER:
 
     commit_time = 30.0
-    cookie_file = "cookie.session"
+    cookie_file = __SESSION__
 
     def __init__(self, account, password, school_id, course_list):
         self.account = account
@@ -39,7 +57,7 @@ class WATCHER:
         self.session = requests.Session()
         self.session.trust_env = False
 
-        if os.path.exists(self.cookie_file):
+        if op.exists(self.cookie_file):
             # load cookie from file
             with open(self.cookie_file, 'rb') as f:
                 self.session.cookies.update(pickle.load(f))
@@ -327,23 +345,35 @@ class WATCHER:
 # MAIN FUNCTION
 def main():
     # change dir to __file__ path
-    p = os.path.dirname(__file__)
+    p = op.abspath(op.dirname(__file__))
     os.chdir(p)
 
     try:
+        w = None
         # course number # 138-193
         ### info:
         account = ""
         password = ""
+        # '4' for HDU
         school_id = 4
-        course_range = range(138, 150)
+        # Range for sections, edit if in need
+        course_range = range(138, 146)
         ###
+
+        # Require login info if session data doesn't exists
+        if not op.exists(__SESSION__):
+            if not account:
+                account = input("Account: ")
+            if not password:
+                password = getpass.getpass()
 
         w = WATCHER(account, password, school_id, course_range)
         w.start()
     except KeyboardInterrupt:
-        w.save_cookie()
-        sys.exit(0)
+        print("Ctrl+C, exit")
+    finally:
+        if w:
+            w.save_cookie()
 
 if __name__ == "__main__":
     main()
