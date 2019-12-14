@@ -1,7 +1,17 @@
 #!/usr/bin/env python3
 #
+__LOGO__ = \
+'''
+ _____  _   _   ____  _  __         ____ __   __     _   ____
+|  ___|| | | | / ___|| |/ /        / ___|\ \ / /    | | / ___|
+| |_   | | | || |    | ' /  _____ | |     \ V /  _  | || |
+|  _|  | |_| || |___ | . \ |_____|| |___   | |  | |_| || |___
+|_|     \___/  \____||_|\_\        \____|  |_|   \___/  \____| v{!s}
+                                                            --By xjasonlyu
+'''
+#
 # 杭电两学分创业基础刷课脚本
-# 仅自用并测试过杭电平台，其他平台可用性未知
+# 仅自用并测试过杭电平台，其他平台可用性未经测试
 #
 # 脚本作者：xjasonlyu
 # 脚本地址：https://gist.github.com/xjasonlyu/cc0c3cf3b12930d3a2256d9e1b300e64
@@ -11,7 +21,7 @@
 #
 # 1. 可以直接修改main函数中的`account`和`password`参数
 # 2. 或者也可以直接运行，在提示中输入参数信息（输入密码时没有显示是正常的）
-# 3. 默认是3-8周的章节，可以修改main里的range自定义范围
+# 3. 默认是1-8周的章节，可以修改main自定义范围
 #
 
 import os
@@ -32,11 +42,19 @@ from PIL import Image
 from retrying import retry
 
 
+__VERSION__ = "0.0.3"
+__SESSION__ = "session.dat"
+__USERINFO__ = "userinfo.dat"
+
+
+def retry_if_timeout(result):
+    # Workaround for some incomplete cases
+    return result > 30
+
+
 def retry_if_not_keyboard_interrupt(exception):
     return not isinstance(exception, KeyboardInterrupt)
 
-
-__SESSION__ = "cookie.session"
 
 class WATCHER:
 
@@ -61,18 +79,20 @@ class WATCHER:
             # load cookie from file
             with open(self.cookie_file, 'rb') as f:
                 self.session.cookies.update(pickle.load(f))
-                print("Load cookie from file: {}".format(self.session.cookies.get_dict()))
+                print(f"Load session from '{__SESSION__}': {self.session.cookies.get_dict()}")
 
     def save_cookie(self):
         # save cookie to file
         with open(self.cookie_file, 'wb') as f:
             pickle.dump(self.session.cookies, f)
 
-    def start(self):    
+    @retry(retry_on_result=retry_if_timeout, stop_max_attempt_number=5, wait_random_min=1000, wait_random_max=5000)
+    def start(self):
+        start_time = time.time()  
         for _id in self.course_list:
             # course id
             self.id = _id
-            print("New chapter: {:03d}".format(_id))
+            print("@New chapter: {:03d} （第{:d}周）".format(_id, _id-137))
 
             # login site
             result = self.checkOnline()
@@ -119,6 +139,7 @@ class WATCHER:
                 s = random.uniform(5.0, 30.0)
                 print("Script will sleep for {:.2f}s".format(s))
                 time.sleep(s)
+        return time.time() - start_time
 
     @staticmethod
     def getCode(data: bytes) -> str:
@@ -127,7 +148,7 @@ class WATCHER:
         # display image
         i.show()
 
-        text = input("input captcha code: ")
+        text = input("Input captcha code: ")
         if not text:
             raise Exception("input code error")
         return text
@@ -347,33 +368,54 @@ def main():
     # change dir to __file__ path
     p = op.abspath(op.dirname(__file__))
     os.chdir(p)
+    # show LOGO
+    print(__LOGO__.format(__VERSION__), end='')
 
     try:
         w = None
-        # course number # 138-193
-        ### info:
-        account = ""
-        password = ""
-        # '4' for HDU
-        school_id = 4
         # Range for sections, edit if in need
-        course_range = range(138, 146)
+        # 138: 第一周
+        # 145: 第八周
+        # default: from 1st to 8th week
+        begin_week = 1
+        end_week = 8
+        ### info:
+        user_info = {
+            "account": "",
+            "password": "",
+            # '4' for HDU
+            "school_id": 4,
+            "course_list": range(begin_week+137, end_week+137+1),
+        }
         ###
+        #
+        # Require user info if data doesn't exists
+        if op.exists(__USERINFO__):
+            with open(__USERINFO__, 'rb') as f:
+                user_info = pickle.load(f)
+                print(f"Load userinfo from '{__USERINFO__}' successfully!")
+        else:
+            if not user_info.get("account"):
+                user_info["account"] = input("Account: ")
+            if not user_info.get("password"):
+                user_info["password"] = getpass.getpass()
+            if not user_info.get("school_id"):
+                user_info["school_id"] = input("School ID: ")
+            # if not user_info.get("course_list"):
+            #     begin_week = input("Enter begin week(1): ")
+            #     end_week = input("Enter end week(8): ")
+            #     user_info["course_list"] = range(begin_week+_offset, end_week+_offset+1)
+            with open(__USERINFO__, 'wb') as f:
+                pickle.dump(user_info, f)
 
-        # Require login info if session data doesn't exists
-        if not op.exists(__SESSION__):
-            if not account:
-                account = input("Account: ")
-            if not password:
-                password = getpass.getpass()
-
-        w = WATCHER(account, password, school_id, course_range)
+        w = WATCHER(**user_info)
         w.start()
     except KeyboardInterrupt:
         print("Ctrl+C, exit")
     finally:
         if w:
             w.save_cookie()
+
 
 if __name__ == "__main__":
     main()
