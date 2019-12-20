@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+#
+#
+__VERSION__ = "0.0.1"
+__LOGO__ = f"""
+ _   _  ____    ___       _            _      ____  __  __
+| | | ||  _ \  / _ \     | |          / \    / ___||  \/  |  ___  _ __
+| |_| || | | || | | | _  | | _____   / _ \  | |    | |\/| | / _ \| '__|
+|  _  || |_| || |_| || |_| ||_____| / ___ \ | |___ | |  | ||  __/| |
+|_| |_||____/  \___/  \___/        /_/   \_\ \____||_|  |_| \___||_|  v{__VERSION__}
+                                                                    --By xjasonlyu
+"""
+
+import os
+import re
+import html
+import time
+import pickle
+import random
+import os.path as op
+
+import requests
+from bs4 import BeautifulSoup
+
+
+class ACMer:
+
+    lang = {
+        "G++": 0,
+        "GCC": 1,
+        "C++": 2,
+        "C": 3,
+        "Pascal": 4,
+        "Java": 5,
+        "C#": 6
+    }
+
+    def __init__(self, account, password):
+        self.account = account
+        self.password = password
+        self.session = requests.Session()
+        self.cookie_file = f"{account}.dat"
+
+        if op.exists(self.cookie_file):
+            # load cookie from file
+            with open(self.cookie_file, 'rb') as f:
+                self.session.cookies.update(pickle.load(f))
+                print(f"Load session from '{self.cookie_file}': {self.session.cookies.get_dict()}")
+        else:
+            self._doLogin()
+
+    def save_cookie(self):
+        # save cookie to file
+        with open(self.cookie_file, 'wb') as f:
+            pickle.dump(self.session.cookies, f)
+
+    def _getUserStatus(self):
+        url = "http://acm.hdu.edu.cn/userstatus.php"
+        r = self.session.get(url, params={"user": self.account})
+        if r.status_code != 200:
+            raise Exception(f"status code ({r.status_code}) error!")
+        return r.text
+
+    def _doLogin(self):
+        _url = "http://acm.hdu.edu.cn/"
+        r = self.session.get(_url)
+        if r.status_code != 200:
+            raise Exception(f"status code ({r.status_code}) error!")
+
+        url = "http://acm.hdu.edu.cn/userloginex.php"
+        r = self.session.post(url, params={"action": "login"}, headers={"Content-Type": "application/x-www-form-urlencoded"},
+        data={
+            "username": self.account,
+            "userpass": self.password,
+            "login": "Sign+In"
+        })
+        if not r.status_code in (200, 302):
+            raise Exception(f"status code ({r.status_code}) error!")
+        return True
+
+    def getSolvedPID(self):
+        html = self._getUserStatus()
+        soup = BeautifulSoup(html, "html.parser")
+        p = soup.find_all('p', attrs={"align":"left"})
+        j = p[0]
+        c = j.find('script')
+        r = re.compile(r"p\((\d+?),\d+?,\d+?\);")
+        l = r.findall(str(c))
+        return l
+
+    def getCode(self, pid):
+        url = "http://acm.hdu.edu.cn/status.php"
+        payload = {
+            "user": self.account,
+            "pid": pid,
+            "lang": 0,
+            "status": 0
+        }
+        r = self.session.get(url, params=payload)
+        if r.status_code != 200:
+            raise Exception(f"status code ({r.status_code}) error!")
+
+        soup = BeautifulSoup(r.text, "html.parser")
+        p = soup.find_all('tr', attrs={"align": "center"})
+        t = None
+        for i in p:
+            if i.find('font', attrs={"color": "red"}) and i.find('td', attrs={"class": "fixedsize"}):
+                t = i
+                break
+        l = []
+        for i in t.find_all('td'):
+            l.append(i.contents[0])
+        for i in (2,3,6,8):
+            l[i] = l[i].contents[0]
+        ###
+        # e.g. ['11111111', '2019-11-11 11:11:11', 'Accepted', '1111', '11MS', '1111K', '11 B', 'G++', 'name']
+        ###
+        rid = l[0]
+        status = l[2]
+        if status.lower() != "accepted":
+            raise Exception(f"wrong status '{status}'")
+
+        url = "http://acm.hdu.edu.cn/viewcode.php"
+        r = self.session.get(url, params={"rid": rid})
+        if r.status_code != 200:
+            raise Exception(f"status code ({r.status_code}) error!")
+
+        soup = BeautifulSoup(r.text, "html.parser")
+        p = soup.find_all('textarea', attrs={"id": "usercode"})
+        return (tuple(l), html.unescape(str(p[0].contents[0])))
+
+    def submitCode(self, info, code):
+        pid = info[3]
+        url = "http://acm.hdu.edu.cn/submit.php?pid=1018"
+        r = self.session.get(url, params={"pid": pid})
+        if r.status_code != 200:
+            raise Exception(f"status code ({r.status_code}) error!")
+
+        url = "http://acm.hdu.edu.cn/submit.php"
+        r = self.session.post(url, params={"action": "submit"}, headers={"Content-Type": "application/x-www-form-urlencoded"}, 
+        data={
+            "check": 0,
+            "problemid": pid,
+            "language": self.lang[info[-2]],
+            "usercode": code
+        })
+        if not r.status_code in (200, 302):
+            raise Exception(f"status code ({r.status_code}) error!")
+        return True
+
+
+class COPIER:
+
+    def __init__(self, src: ACMer, dst: ACMer):
+        self.src = src
+        self.dst = dst
+        self._copy()
+
+    def _copy(self):
+        src_s = set(self.src.getSolvedPID())
+        dst_s = set(self.dst.getSolvedPID())
+        _diff = tuple(src_s - dst_s)
+        print(f"ALL: {_diff}")
+
+        # do COPY
+        for pid in _diff:
+            print(f"COPYING: {self.src.account}:{pid} => {self.dst.account}:{pid}")
+            t, code = self.src.getCode(pid)
+            print(f"DEBUG: {t}")
+            time.sleep(1)
+            self.dst.submitCode(t, code)
+            time.sleep(10)
+            t, _ = self.dst.getCode(pid)
+            # console
+            if t[2].lower() == "accepted":
+                print(f"SUCCESS: {t}")
+            else:
+                print(f"FAILED: {t}")
+            # sleep
+            _t = random.randint(60*1, 60*10)
+            print(f"SLEEPING: about {_t//60}min")
+            time.sleep(_t)
+
+
+def main():
+    # change dir to __file__ path
+    p = op.abspath(op.dirname(__file__))
+    os.chdir(p)
+    # show LOGO
+    print(__LOGO__, end='')
+
+    try:
+        ACM = []
+        ACM.append(ACMer("", ""))
+        ACM.append(ACMer("", ""))
+
+        assert(len(ACM) == 2)
+
+        COPIER(ACM[0], ACM[1])
+    except KeyboardInterrupt:
+        print("Ctrl+C, exit")
+    else:
+        for a in ACM:
+            if a:
+                a.save_cookie()
+
+
+if __name__ == "__main__":
+    main()
