@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 #
-#
 __VERSION__ = "0.0.1"
 __LOGO__ = f"""
  _   _  ____    ___       _            _      ____  __  __
