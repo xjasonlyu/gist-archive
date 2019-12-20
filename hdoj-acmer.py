@@ -199,9 +199,9 @@ class COPIER:
             t, _ = self.dst.getCode(pid)
             # console
             if t[2].lower() == "accepted":
-                print(f"SUCCESS: {t}")
+                print(f"[+]SUCCESS: {t}")
             else:
-                print(f"FAILED: {t}")
+                print(f"[-]FAILED: {t}")
             # sleep
             _t = random.randint(60*1, 60*10)
             print(f"SLEEPING: about {_t//60} min")
