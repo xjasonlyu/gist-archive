@@ -43,6 +43,7 @@ class ACMer:
         self.account = account
         self.password = password
         self.session = requests.Session()
+        self.session.trust_env = False
         self.cookie_file = f"{account}.dat"
 
         if op.exists(self.cookie_file):
@@ -255,7 +256,9 @@ def main():
         COPIER(ACM[0], ACM[1])
     except KeyboardInterrupt:
         print("Ctrl+C, exit")
-    except Exception:
+    except Exception as e:
+        import traceback
+        traceback.print_exc(e)
         import sys
         sys.exit(1)
     finally:
