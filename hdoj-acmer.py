@@ -90,7 +90,7 @@ class ACMer:
         c = j.find('script')
         r = re.compile(r"p\((\d+?),\d+?,\d+?\);")
         l = r.findall(str(c))
-        return l
+        return tuple(l)
 
     @retry(retry_on_exception=retry_if_not_keyboard_interrupt, stop_max_attempt_number=2, wait_random_min=10000, wait_random_max=30000)
     def getCode(self, pid):
@@ -169,9 +169,41 @@ class ACMer:
         return True
 
 
+class FakeACMer:
+
+    extensions = {
+        ".c": "GCC",
+        ".cpp": "G++",
+        ".java": "Java"
+        }
+
+    def __init__(self, path):
+        self.path = path
+        self.info = dict()
+
+    def getSolvedPID(self):
+        l = os.listdir(self.path)
+        for i in l:
+            n, e = op.splitext(i)
+            if e in self.extensions:
+                self.info[n] = (i, e)
+        return tuple([i for i in self.info])
+
+    def getCode(self, pid: str):
+        info = self.info.get(pid)
+        if not info:
+            return (), ''
+        with open(op.join(self.path, info[0]), 'r') as f:
+            return ('', '', '', pid, '', '', '', 'G++', ''), f.read()
+
+    def submitCode(self, info, code):
+        '''DO NOTHING'''
+        pass
+
+
 class COPIER:
 
-    def __init__(self, src: ACMer, dst: ACMer, n: int =-1):
+    def __init__(self, src, dst, n=-1):
         self.src = src
         self.dst = dst
         self._copy(n)
@@ -185,9 +217,9 @@ class COPIER:
         # do COPY
         i = 0
         for pid in _diff:
+            i += 1
             if n > 0 and i > n:
                 return
-            i += 1
             print(f"COPYING: {self.src.account}:{pid} => {self.dst.account}:{pid}")
             t, code = self.src.getCode(pid)
             print(f"DEBUG: {t}")
