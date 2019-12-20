@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 #
+#
 __VERSION__ = "0.0.1"
 __LOGO__ = f"""
  _   _  ____    ___       _            _      ____  __  __
@@ -108,9 +109,12 @@ class ACMer:
                 break
         l = []
         for i in t.find_all('td'):
-            l.append(i.contents[0])
-        for i in (2,3,6,8):
-            l[i] = l[i].contents[0]
+            try:
+                x = i.contents[0].contents[0]
+                l.append(x)
+            except AttributeError:
+                l.append(i.contents[0])
+
         ###
         # e.g. ['11111111', '2019-11-11 11:11:11', 'Accepted', '1111', '11MS', '1111K', '11 B', 'G++', 'name']
         ###
@@ -126,6 +130,8 @@ class ACMer:
 
         soup = BeautifulSoup(r.text, "html.parser")
         p = soup.find_all('textarea', attrs={"id": "usercode"})
+
+        assert(len(p) == 1) # if happend, try re-login
         return (tuple(l), html.unescape(str(p[0].contents[0])))
 
     def submitCode(self, info, code):
