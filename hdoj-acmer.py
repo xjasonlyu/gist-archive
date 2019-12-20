@@ -171,19 +171,25 @@ class ACMer:
 
 class COPIER:
 
-    def __init__(self, src: ACMer, dst: ACMer):
+    def __init__(self, src: ACMer, dst: ACMer, n: int =-1):
         self.src = src
         self.dst = dst
-        self._copy()
+        self._copy(n)
 
-    def _copy(self):
+    def _copy(self, n):
         src_s = set(self.src.getSolvedPID())
         dst_s = set(self.dst.getSolvedPID())
         _diff = tuple(src_s - dst_s)
         print(f"ALL: {_diff}")
 
         # do COPY
+        i = 0
         for pid in _diff:
+            if n > 0 and i > n:
+                return
+            if n > 0:
+                i += 1
+
             print(f"COPYING: {self.src.account}:{pid} => {self.dst.account}:{pid}")
             t, code = self.src.getCode(pid)
             print(f"DEBUG: {t}")
