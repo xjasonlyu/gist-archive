@@ -187,9 +187,7 @@ class COPIER:
         for pid in _diff:
             if n > 0 and i > n:
                 return
-            if n > 0:
-                i += 1
-
+            i += 1
             print(f"COPYING: {self.src.account}:{pid} => {self.dst.account}:{pid}")
             t, code = self.src.getCode(pid)
             print(f"DEBUG: {t}")
@@ -204,7 +202,7 @@ class COPIER:
                 print(f"[-]FAILED: {t}")
             # sleep
             _t = random.randint(60*1, 60*10)
-            print(f"SLEEPING: about {_t//60} min")
+            print(f"SLEEPING: about {_t//60} min ({len(_diff)-i} more problems left)")
             time.sleep(_t)
 
 
