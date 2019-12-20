@@ -20,6 +20,11 @@ import os.path as op
 
 import requests
 from bs4 import BeautifulSoup
+from retrying import retry
+
+
+def retry_if_not_keyboard_interrupt(exception):
+    return not isinstance(exception, KeyboardInterrupt)
 
 
 class ACMer:
@@ -87,6 +92,7 @@ class ACMer:
         l = r.findall(str(c))
         return l
 
+    @retry(retry_on_exception=retry_if_not_keyboard_interrupt, stop_max_attempt_number=2, wait_random_min=10000, wait_random_max=30000)
     def getCode(self, pid):
         url = "http://acm.hdu.edu.cn/status.php"
         payload = {
@@ -107,12 +113,22 @@ class ACMer:
                 t = i
                 break
         l = []
+        # for i in t.find_all('td'):
+        #     try:
+        #         x = i.contents[0].contents[0]
+        #         l.append(x)
+        #     except AttributeError:
+        #         l.append(i.contents[0])
         for i in t.find_all('td'):
+            l.append(i.contents[0])
+        for i in (2,3,6,8):
             try:
-                x = i.contents[0].contents[0]
-                l.append(x)
+                l[i] = l[i].contents[0]
             except AttributeError:
-                l.append(i.contents[0])
+                # probably auth expired
+                print("ERROR OCCURRED, RETRYING (RE-LOGIN)")
+                self._doLogin()
+                raise
 
         ###
         # e.g. ['11111111', '2019-11-11 11:11:11', 'Accepted', '1111', '11MS', '1111K', '11 B', 'G++', 'name']
