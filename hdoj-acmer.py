@@ -213,7 +213,10 @@ class COPIER:
         src_s = set(self.src.getSolvedPID())
         dst_s = set(self.dst.getSolvedPID())
         _diff = tuple(src_s - dst_s)
-        print(f"ALL: {_diff}")
+        if len(_diff):
+            print(f"ALL: {_diff}")
+        else:
+            print("YOU'RE ALL DONE!")
 
         # do COPY
         i = 0
