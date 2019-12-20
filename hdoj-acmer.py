@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 #
-#
 __VERSION__ = "0.0.1"
 __LOGO__ = f"""
  _   _  ____    ___       _            _      ____  __  __
@@ -183,7 +182,7 @@ class COPIER:
                 print(f"FAILED: {t}")
             # sleep
             _t = random.randint(60*1, 60*10)
-            print(f"SLEEPING: about {_t//60}min")
+            print(f"SLEEPING: about {_t//60} min")
             time.sleep(_t)
 
 
