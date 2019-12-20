@@ -219,7 +219,10 @@ def main():
         COPIER(ACM[0], ACM[1])
     except KeyboardInterrupt:
         print("Ctrl+C, exit")
-    else:
+    except Exception:
+        import sys
+        sys.exit(1)
+    finally:
         for a in ACM:
             if a:
                 a.save_cookie()
