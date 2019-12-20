@@ -260,7 +260,7 @@ def main():
         sys.exit(1)
     finally:
         for a in ACM:
-            if a:
+            if a and hasattr(a, 'save_cookie'):
                 a.save_cookie()
 
 
