@@ -253,9 +253,12 @@ def COPY(src, dst, n=-1):
         else:
             print(f"[-]FAILED: {t}")
         # sleep
-        _t = random.randint(60*1, 60*10)
-        print(f"SLEEPING: about {_t//60} min ({len(_diff)-i} more problems left)")
-        time.sleep(_t)
+        if i != len(_diff):
+            _t = random.randint(60*1, 60*10)
+            print(f"SLEEPING: about {_t//60} min ({len(_diff)-i} more problems left)")
+            time.sleep(_t)
+        else:
+            print("YOU'RE ALL DONE!")
 
 
 def main():
