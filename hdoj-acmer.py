@@ -154,8 +154,6 @@ class ACMer:
         # e.g. ['11111111', '2019-11-11 11:11:11', 'Accepted', '1111', '11MS', '1111K', '11 B', 'G++', 'name']
         ###
         rid = l[0]
-        status = l[2]
-
         url = "http://acm.hdu.edu.cn/viewcode.php"
         r = self.session.get(url, params={"rid": rid})
         if r.status_code != 200:
