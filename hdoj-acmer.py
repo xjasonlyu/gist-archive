@@ -120,16 +120,16 @@ class ACMer:
         #         l.append(x)
         #     except AttributeError:
         #         l.append(i.contents[0])
-        for i in t.find_all('td'):
-            l.append(i.contents[0])
-        for i in (2,3,6,8):
-            try:
+        try:
+            for i in t.find_all('td'):
+                l.append(i.contents[0])
+            for i in (2,3,6,8):
                 l[i] = l[i].contents[0]
-            except AttributeError:
-                # probably auth expired
-                print("ERROR OCCURRED, RETRYING (RE-LOGIN)")
-                self._doLogin()
-                raise
+        except AttributeError as e:
+            # probably auth expired
+            print("ERROR OCCURRED, RETRYING (RE-LOGIN)")
+            self._doLogin()
+            raise e
 
         ###
         # e.g. ['11111111', '2019-11-11 11:11:11', 'Accepted', '1111', '11MS', '1111K', '11 B', 'G++', 'name']
@@ -152,7 +152,7 @@ class ACMer:
 
     def submitCode(self, info, code):
         pid = info[3]
-        url = "http://acm.hdu.edu.cn/submit.php?pid=1018"
+        url = "http://acm.hdu.edu.cn/submit.php"
         r = self.session.get(url, params={"pid": pid})
         if r.status_code != 200:
             raise Exception(f"status code ({r.status_code}) error!")
@@ -181,6 +181,7 @@ class FakeACMer:
     def __init__(self, path):
         self.path = path
         self.info = dict()
+        self.account = 'FAKER'
 
     def getSolvedPID(self):
         l = os.listdir(self.path)
@@ -188,7 +189,7 @@ class FakeACMer:
             n, e = op.splitext(i)
             if e in self.extensions:
                 self.info[n] = (i, e)
-        return tuple([i for i in self.info])
+        return tuple((i for i in self.info))
 
     def getCode(self, pid: str):
         info = self.info.get(pid)
@@ -202,44 +203,37 @@ class FakeACMer:
         pass
 
 
-class COPIER:
+def COPY(src, dst, n=-1):
+    src_s = set(src.getSolvedPID())
+    dst_s = set(dst.getSolvedPID())
+    _diff = tuple(src_s - dst_s)
+    if len(_diff):
+        print(f"ALL: {_diff}")
+    else:
+        print("YOU'RE ALL DONE!")
 
-    def __init__(self, src, dst, n=-1):
-        self.src = src
-        self.dst = dst
-        self._copy(n)
-
-    def _copy(self, n):
-        src_s = set(self.src.getSolvedPID())
-        dst_s = set(self.dst.getSolvedPID())
-        _diff = tuple(src_s - dst_s)
-        if len(_diff):
-            print(f"ALL: {_diff}")
+    # do COPY
+    i = 0
+    for pid in _diff:
+        i += 1
+        if n > 0 and i > n:
+            return
+        print(f"COPYING: {src.account}:{pid} => {dst.account}:{pid}")
+        t, code = src.getCode(pid)
+        print(f"DEBUG: {t}")
+        time.sleep(1)
+        dst.submitCode(t, code)
+        time.sleep(10)
+        t, _ = dst.getCode(pid)
+        # console
+        if t[2].lower() == "accepted":
+            print(f"[+]SUCCESS: {t}")
         else:
-            print("YOU'RE ALL DONE!")
-
-        # do COPY
-        i = 0
-        for pid in _diff:
-            i += 1
-            if n > 0 and i > n:
-                return
-            print(f"COPYING: {self.src.account}:{pid} => {self.dst.account}:{pid}")
-            t, code = self.src.getCode(pid)
-            print(f"DEBUG: {t}")
-            time.sleep(1)
-            self.dst.submitCode(t, code)
-            time.sleep(10)
-            t, _ = self.dst.getCode(pid)
-            # console
-            if t[2].lower() == "accepted":
-                print(f"[+]SUCCESS: {t}")
-            else:
-                print(f"[-]FAILED: {t}")
-            # sleep
-            _t = random.randint(60*1, 60*10)
-            print(f"SLEEPING: about {_t//60} min ({len(_diff)-i} more problems left)")
-            time.sleep(_t)
+            print(f"[-]FAILED: {t}")
+        # sleep
+        _t = random.randint(60*1, 60*10)
+        print(f"SLEEPING: about {_t//60} min ({len(_diff)-i} more problems left)")
+        time.sleep(_t)
 
 
 def main():
@@ -256,7 +250,7 @@ def main():
 
         assert(len(ACM) == 2)
 
-        COPIER(ACM[0], ACM[1])
+        COPY(ACM[0], ACM[1])
     except KeyboardInterrupt:
         print("Ctrl+C, exit")
     except Exception as e:
