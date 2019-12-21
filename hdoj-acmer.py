@@ -51,7 +51,8 @@ class ACMer:
             with open(self.cookie_file, 'rb') as f:
                 self.session.cookies.update(pickle.load(f))
                 print(f"Load session from '{self.cookie_file}': {self.session.cookies.get_dict()}")
-        else:
+        if not self._isLoggedIn():
+            print(f"LOGIN: to website use account '{account}'")
             self._doLogin()
 
     def save_cookie(self):
@@ -65,6 +66,16 @@ class ACMer:
         if r.status_code != 200:
             raise Exception(f"status code ({r.status_code}) error!")
         return r.text
+
+    def _isLoggedIn(self):
+        url = "http://acm.hdu.edu.cn/control_panel.php"
+        r = self.session.get(url)
+        if not r.status_code in (200, 302):
+            raise Exception(f"status code ({r.status_code}) error!")
+        loc = r.headers.get("location")
+        if loc and 'userloginex.php' in loc:
+            return False
+        return True
 
     def _doLogin(self):
         _url = "http://acm.hdu.edu.cn/"
@@ -81,7 +92,7 @@ class ACMer:
         })
         if not r.status_code in (200, 302):
             raise Exception(f"status code ({r.status_code}) error!")
-        return True
+        return
 
     def getSolvedPID(self):
         html = self._getUserStatus()
@@ -113,13 +124,13 @@ class ACMer:
             if i.find('font', attrs={"color": "red"}) and i.find('td', attrs={"class": "fixedsize"}):
                 t = i
                 break
-        l = []
         # for i in t.find_all('td'):
         #     try:
         #         x = i.contents[0].contents[0]
         #         l.append(x)
         #     except AttributeError:
         #         l.append(i.contents[0])
+        l = []
         try:
             for i in t.find_all('td'):
                 l.append(i.contents[0])
@@ -128,7 +139,9 @@ class ACMer:
         except AttributeError as e:
             # probably auth expired
             print("ERROR OCCURRED, RETRYING (RE-LOGIN)")
-            self._doLogin()
+            if not self._isLoggedIn():
+                print("DOING: re-login")
+                self._doLogin()
             raise e
 
         ###
@@ -157,6 +170,11 @@ class ACMer:
         if r.status_code != 200:
             raise Exception(f"status code ({r.status_code}) error!")
 
+        # make sure logged in
+        if not self._isLoggedIn():
+            print("DEBUG: Login before submit code")
+            self._doLogin()
+
         url = "http://acm.hdu.edu.cn/submit.php"
         r = self.session.post(url, params={"action": "submit"}, headers={"Content-Type": "application/x-www-form-urlencoded"}, 
         data={
@@ -167,7 +185,6 @@ class ACMer:
         })
         if not r.status_code in (200, 302):
             raise Exception(f"status code ({r.status_code}) error!")
-        return True
 
 
 class FakeACMer:
