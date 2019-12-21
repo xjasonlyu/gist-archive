@@ -52,7 +52,6 @@ class ACMer:
                 self.session.cookies.update(pickle.load(f))
                 print(f"Load session from '{self.cookie_file}': {self.session.cookies.get_dict()}")
         if not self._isLoggedIn():
-            print(f"LOGIN: use account '{account}'")
             self._doLogin()
 
     def save_cookie(self):
@@ -69,13 +68,14 @@ class ACMer:
 
     def _isLoggedIn(self):
         url = "http://acm.hdu.edu.cn/control_panel.php"
-        r = self.session.get(url)
+        r = self.session.get(url, allow_redirects=False)
         if not r.status_code in (200, 302):
             raise Exception(f"status code ({r.status_code}) error!")
         loc = r.headers.get("location")
         if loc and 'userloginex.php' in loc:
+            print(f"WARNING: user '{self.account}' didn't logged in")
             return False
-        else:
+        elif loc:
             print(f"DEBUG: get header 'Location: {loc}'")
         return True
 
@@ -85,6 +85,7 @@ class ACMer:
         if r.status_code != 200:
             raise Exception(f"status code ({r.status_code}) error!")
 
+        print(f"DEBUG: login to HDOJ as {self.account}")
         url = "http://acm.hdu.edu.cn/userloginex.php"
         r = self.session.post(url, params={"action": "login"}, headers={"Content-Type": "application/x-www-form-urlencoded"},
         data={
@@ -142,7 +143,6 @@ class ACMer:
             # probably auth expired
             print("ERROR OCCURRED, RETRYING (RE-LOGIN)")
             if not self._isLoggedIn():
-                print("DOING: re-login")
                 self._doLogin()
             raise e
 
