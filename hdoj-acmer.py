@@ -95,6 +95,8 @@ class ACMer:
         })
         if not r.status_code in (200, 302):
             raise Exception(f"status code ({r.status_code}) error!")
+        if not self._isLoggedIn():
+            raise Exception(f"ERROR: user '{self.account}' login to HDOJ failed")
         return
 
     def getSolvedPID(self):
@@ -107,7 +109,7 @@ class ACMer:
         l = r.findall(str(c))
         return tuple(l)
 
-    @retry(retry_on_exception=retry_if_not_keyboard_interrupt, stop_max_attempt_number=2, wait_random_min=10000, wait_random_max=30000)
+    @retry(retry_on_exception=retry_if_not_keyboard_interrupt, stop_max_attempt_number=1, wait_random_min=10000, wait_random_max=30000)
     def getCode(self, pid):
         url = "http://acm.hdu.edu.cn/status.php"
         payload = {
@@ -225,7 +227,10 @@ class FakeACMer:
 def COPY(src, dst, n=-1):
     src_s = set(src.getSolvedPID())
     dst_s = set(dst.getSolvedPID())
-    _diff = tuple(src_s - dst_s)
+    _diff = list(src_s - dst_s)
+    if n > 0:
+        _diff.sort()
+        _diff = _diff[:n]
     if len(_diff):
         print(f"ALL: {_diff}")
     else:
