@@ -239,6 +239,7 @@ def COPY(src, dst, n=-1):
     for pid in _diff:
         i += 1
         if n > 0 and i > n:
+            print("YOU'RE ALL DONE!")
             return
         print(f"COPYING: {src.account}:{pid} => {dst.account}:{pid}")
         t, code = src.getCode(pid)
@@ -257,8 +258,6 @@ def COPY(src, dst, n=-1):
             _t = random.randint(60*1, 60*10)
             print(f"SLEEPING: about {_t//60} min ({len(_diff)-i} more problems left)")
             time.sleep(_t)
-        else:
-            print("YOU'RE ALL DONE!")
 
 
 def main():
