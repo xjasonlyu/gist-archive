@@ -52,7 +52,7 @@ class ACMer:
                 self.session.cookies.update(pickle.load(f))
                 print(f"Load session from '{self.cookie_file}': {self.session.cookies.get_dict()}")
         if not self._isLoggedIn():
-            print(f"LOGIN: to website use account '{account}'")
+            print(f"LOGIN: use account '{account}'")
             self._doLogin()
 
     def save_cookie(self):
@@ -75,6 +75,8 @@ class ACMer:
         loc = r.headers.get("location")
         if loc and 'userloginex.php' in loc:
             return False
+        else:
+            print(f"DEBUG: get header 'Location: {loc}'")
         return True
 
     def _doLogin(self):
