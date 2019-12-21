@@ -109,7 +109,7 @@ class ACMer:
         l = r.findall(str(c))
         return tuple(l)
 
-    @retry(retry_on_exception=retry_if_not_keyboard_interrupt, stop_max_attempt_number=1, wait_random_min=10000, wait_random_max=30000)
+    @retry(retry_on_exception=retry_if_not_keyboard_interrupt, stop_max_attempt_number=2, wait_random_min=10000, wait_random_max=30000)
     def getCode(self, pid):
         url = "http://acm.hdu.edu.cn/status.php"
         payload = {
@@ -126,9 +126,11 @@ class ACMer:
         p = soup.find_all('tr', attrs={"align": "center"})
         t = None
         for i in p:
-            if i.find('font', attrs={"color": "red"}) and i.find('td', attrs={"class": "fixedsize"}):
+            if i.find('font') and i.find('td', attrs={"class": "fixedsize"}):
                 t = i
                 break
+        if not t:
+            raise Exception("WANING: nothing find in status")
         # for i in t.find_all('td'):
         #     try:
         #         x = i.contents[0].contents[0]
@@ -153,8 +155,6 @@ class ACMer:
         ###
         rid = l[0]
         status = l[2]
-        if status.lower() != "accepted":
-            raise Exception(f"wrong status '{status}'")
 
         url = "http://acm.hdu.edu.cn/viewcode.php"
         r = self.session.get(url, params={"rid": rid})
@@ -168,16 +168,16 @@ class ACMer:
         return (tuple(l), html.unescape(str(p[0].contents[0])))
 
     def submitCode(self, info, code):
+        # make sure logged in
+        if not self._isLoggedIn():
+            print("DEBUG: Login before submit code")
+            self._doLogin()
+
         pid = info[3]
         url = "http://acm.hdu.edu.cn/submit.php"
         r = self.session.get(url, params={"pid": pid})
         if r.status_code != 200:
             raise Exception(f"status code ({r.status_code}) error!")
-
-        # make sure logged in
-        if not self._isLoggedIn():
-            print("DEBUG: Login before submit code")
-            self._doLogin()
 
         url = "http://acm.hdu.edu.cn/submit.php"
         r = self.session.post(url, params={"action": "submit"}, headers={"Content-Type": "application/x-www-form-urlencoded"}, 
@@ -228,8 +228,8 @@ def COPY(src, dst, n=-1):
     src_s = set(src.getSolvedPID())
     dst_s = set(dst.getSolvedPID())
     _diff = list(src_s - dst_s)
+    _diff.sort()
     if n > 0:
-        _diff.sort()
         _diff = _diff[:n]
     if len(_diff):
         print(f"ALL: {_diff}")
