@@ -5,6 +5,7 @@ which curl > /dev/null || (echo "no curl installed" && exit 1)
 which jq   > /dev/null || (echo "no jq installed" && exit 1)
 
 TAG="update-ddns"
+DEBUG=0
 
 EMAIL="example@mail.com"
 TOKEN="e4808ed2d91e85c0393e737fa7649cd429f41"
@@ -14,10 +15,11 @@ TTL="120"
 
 # echo && logger
 logging() {
-    echo $@ && logger -t $TAG $@
+    [ $DEBUG -ne 0 ] && echo $@ && logger -t $TAG $@
 }
 
-IP=$(curl -s -m 5 -4 ip.sb || curl -s -m 5 api.ipify.org || curl -s -m 5 ip-api.com/line/\?fields\=query)
+CURL="curl -s -m 5"
+IP=$($CURL -4 ip.sb || $CURL api.ipify.org || $CURL ip-api.com/line/\?fields\=query)
 [ "$IP" != "" ] && logging "CURRENT_IP=$IP" || (logging "QUERY IP FAILED" && exit 1)
 
 CURL="curl -s \
