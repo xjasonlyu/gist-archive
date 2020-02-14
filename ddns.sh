@@ -18,7 +18,7 @@ logging() {
 }
 
 IP=$(curl -s -m 5 -4 ip.sb || curl -s -m 5 api.ipify.org || curl -s -m 5 ip-api.com/line/\?fields\=query)
-[ "$IP" != "" ] && logging "CURRENT_IP=$IP" || exit 1
+[ "$IP" != "" ] && logging "CURRENT_IP=$IP" || (logging "QUERY IP FAILED" && exit 1)
 
 CURL="curl -s \
   -H Content-Type:application/json \
