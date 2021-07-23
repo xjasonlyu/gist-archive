@@ -5,7 +5,6 @@ import logging
 from io import StringIO
 from concurrent import futures
 from google.cloud import vision
-from six import with_metaclass
 
 IMAGE_EXT = ('.jpg', '.jpeg', '.png')
 
