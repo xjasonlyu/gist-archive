@@ -1,8 +1,11 @@
 import os
+import re
 import sys
 import logging
+from io import StringIO
 from concurrent import futures
 from google.cloud import vision
+from six import with_metaclass
 
 IMAGE_EXT = ('.jpg', '.jpeg', '.png')
 
@@ -31,7 +34,7 @@ def detect_text(path: str) -> str:
     return response.full_text_annotation.text
 
 
-def do(path: str):
+def detect(path: str):
     if os.path.isdir(path):
         logging.info('Ignore directory: {}'.format(path))
         return
@@ -50,8 +53,38 @@ def do(path: str):
     logging.info('Detect image: {}: {}'.format(path, repr(text)))
 
     # save text to file
-    with open(filename, 'w') as f:
+    with open(filename, 'w', encoding='utf-8') as f:
         f.write(text)
+
+
+def create_srt(filename: str, image_dir: str):
+    r = re.compile(
+        r'^(\d)_(\d\d)_(\d\d)_(\d\d\d)__(\d)_(\d\d)_(\d\d)_(\d\d\d)_\d+\.txt$')
+    files = [i for i in os.listdir(image_dir) if r.match(i)]
+    files.sort()
+
+    with StringIO() as s:
+        for i, f in enumerate(files):
+            result = r.findall(f)[0]
+
+            with open(os.path.join(image_dir, f), encoding='utf-8') as fp:
+                content = fp.read()
+
+            s.write('''{}
+{}:{}:{},{} --> {}:{}:{},{}
+{}
+'''.format(i+1, *result, content))
+
+        srt_file = os.path.join(image_dir, filename)
+
+        if os.path.exists(srt_file):
+            logging.info('SRT file exists')
+            return
+
+        with open(srt_file, 'w', encoding='utf-8') as fp:
+            fp.write(s.getvalue())
+
+        logging.info('Create srt file: {}'.format(filename))
 
 
 def main():
@@ -60,10 +93,13 @@ def main():
         sys.exit(1)
 
     image_dir = sys.argv[1]
-    items = [os.path.join(image_dir, i) for i in os.listdir(image_dir)]
+    items = os.listdir(image_dir)
     items.sort()
 
-    _ = concurrentMap(do, items, max_workers=2)
+    _ = concurrentMap(detect, [os.path.join(image_dir, i)
+                               for i in items], max_workers=2)
+
+    # create_srt('123.srt', image_dir)
 
 
 if __name__ == '__main__':
