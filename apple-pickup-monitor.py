@@ -69,7 +69,7 @@ class ApplePickupMonitor:
                                    data=msg.encode('utf-8'),
                                    headers={'Content-type': 'text/plain; charset=utf-8'}) as r:
                     r.raise_for_status()
-            print(f'Notification has been sent to: {self.notify_url}')
+                print(f'Notification has been sent to: {self.notify_url}')
 
         except Exception as e:
             print(f'Request Error: {e}')
