@@ -1,0 +1,8 @@
+interval: 30
+
+location: 浙江 杭州 西湖区
+
+models:
+  - MLE03CH/A
+
+notify_url: https://xxxx
