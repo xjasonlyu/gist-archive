@@ -1,7 +1,7 @@
 import os
 import sys
 import time
-import importlib
+import importlib.util
 
 requirements = {
     'requests': 'requests',
