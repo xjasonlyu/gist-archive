@@ -2,6 +2,9 @@ interval: 30
 
 location: 浙江 杭州 西湖区
 
+cities:
+  - 杭州
+
 models:
   - MLE03CH/A
 

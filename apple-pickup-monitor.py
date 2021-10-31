@@ -20,9 +20,10 @@ class ApplePickupMonitor:
 
     SEARCH_URL = 'https://www.apple.com.cn/shop/fulfillment-messages'
 
-    def __init__(self, location: str, models: list[str], interval: int = 30, notify_url: str = None) -> None:
+    def __init__(self, location: str, models: list[str], cities: list[str] = None, interval: int = 30, notify_url: str = None) -> None:
         self.location = location
         self.models = models
+        self.cities = cities
         self.interval = interval
         self.notify_url = notify_url
 
@@ -51,6 +52,11 @@ class ApplePickupMonitor:
                 storeState = store['retailStore']['address']['state']
                 storeCity = store['retailStore']['address']['city']
                 storeName = store['retailStore']['address']['companyName']
+
+                _ = model
+
+                if self.cities and storeCity not in self.cities:
+                    continue
 
                 if info['storeSelectionEnabled']:
                     data.setdefault(productTitle, [])
