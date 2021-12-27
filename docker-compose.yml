@@ -1,0 +1,15 @@
+version: '2.4'
+
+services:
+
+  apple-monitor:
+    image: python:alpine
+    volumes:
+      - ./apple-pickup-monitor.py:/apple-pickup-monitor.py:ro
+      - ./config.yml:/config.yml:ro
+    # dns:
+    #   - 198.18.0.1
+    network_mode: bridge
+    restart: always
+    container_name: apple-monitor
+    command: ['python3', 'apple-pickup-monitor.py', 'config.yml']
