@@ -11,7 +11,7 @@ async function handleSchedule(scheduledDate) {
       'Authorization': `Bearer ${TOKEN}`,
       'X-GitHub-Api-Version': '2022-11-28',
       'Content-Type': 'application/json',
-      'User-Agent': `Workers/${scheduledDate}`,
+      'User-Agent': `Cloudflare-Workers/${scheduledDate}`,
     },
     body: JSON.stringify({
       // The git reference for the workflow.
