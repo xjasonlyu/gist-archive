@@ -16,5 +16,5 @@ services:
       [
         'sh',
         '-euc',
-        'pip3 install pyyaml requests && python3 apple-pickup-monitor-ca.py config-ca.yml'
+        'pip3 install -U pyyaml requests && python3 apple-pickup-monitor-ca.py config-ca.yml'
       ]
