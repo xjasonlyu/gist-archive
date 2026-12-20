@@ -1,6 +1,9 @@
 # Gist Archive
 
-This repository contains archived scripts and code snippets from my old GitHub Gists. They are preserved for historical reference and are no longer actively maintained.
+This repository contains archived scripts and code snippets from my old GitHub Gists.
+
+> [!NOTE]
+> They are preserved for historical reference and are no longer actively maintained.
 
 ## Contents
 
