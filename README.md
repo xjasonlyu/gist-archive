@@ -9,6 +9,7 @@ This repository contains archived scripts and code snippets from my old GitHub G
 | [add-ignore-file](add-ignore-file) | Add `.ignore` files to dot-folders for Emby / Jellyfin |
 | [apple-store-pickup-monitor](apple-store-pickup-monitor) | Apple Store pickup availability monitor (Canada / China) |
 | [avc2hevc](avc2hevc) | Transcode H.264 videos to H.265 with ffmpeg |
+| [cloudflare-ddns](cloudflare-ddns) | Update Cloudflare DNS records with the current public IP |
 | [cloudflare-worker-snippets](cloudflare-worker-snippets) | Cloudflare Worker that triggers a GitHub Actions workflow on a schedule |
 | [concat-videos](concat-videos) | Concatenate videos losslessly with ffmpeg |
 | [install-libvips](install-libvips) | Build and install libvips from source on dnf-based Linux |
