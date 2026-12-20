@@ -12,6 +12,8 @@ This repository contains archived scripts and code snippets from my old GitHub G
 | [cloudflare-worker-snippets](cloudflare-worker-snippets) | Cloudflare Worker that triggers a GitHub Actions workflow on a schedule |
 | [concat-videos](concat-videos) | Concatenate videos losslessly with ffmpeg |
 | [install-libvips](install-libvips) | Build and install libvips from source on dnf-based Linux |
+| [oh-my-zsh-themes](oh-my-zsh-themes) | Custom Oh My Zsh themes |
+| [synology-install-cert](synology-install-cert) | Install acme.sh certificates on Synology DSM |
 | [tpo-vocabulary](tpo-vocabulary) | TOEFL TPO 1-54 vocabulary exercises with answers |
 | [videosubfinder-ocr](videosubfinder-ocr) | OCR VideoSubFinder images with Google Cloud Vision |
 
