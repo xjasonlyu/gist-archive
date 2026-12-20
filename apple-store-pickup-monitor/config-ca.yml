@@ -1,0 +1,15 @@
+interval: 30
+
+location: L7L 0A5
+
+cities:
+  - Burlington
+  - Toronto
+
+models:
+  - MTUC3VC/A # iPhone 15 Pro 256GB Black Titanium
+  - MTUF3VC/A # iPhone 15 Pro 256GB Natural Titanium
+  - MTUG3VC/A # iPhone 15 Pro 256GB Blue Titanium
+  - MTUD3VC/A # iPhone 15 Pro 256GB White Titanium
+
+notify_url: print://
