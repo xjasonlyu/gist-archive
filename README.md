@@ -18,7 +18,7 @@ This repository contains archived scripts and code snippets from my old GitHub G
 | [hdoj-acmer](hdoj-acmer) | Copy accepted solutions between HDU Online Judge accounts |
 | [install-libvips](install-libvips) | Build and install libvips from source on dnf-based Linux |
 | [oh-my-zsh-themes](oh-my-zsh-themes) | Custom Oh My Zsh themes |
-| [pppoe-demo](pppoe-demo) | PPPoE packet demo using scapy |
+| [pppoe-client-off-attack](pppoe-client-off-attack) | PPPoE Client-off Attack — a scapy packet demo |
 | [student-info-system](student-info-system) | Simple student information management system in C |
 | [synology-install-cert](synology-install-cert) | Install acme.sh certificates on Synology DSM |
 | [tpo-vocabulary](tpo-vocabulary) | TOEFL TPO 1-54 vocabulary exercises with answers |
