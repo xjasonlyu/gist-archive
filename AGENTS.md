@@ -11,6 +11,16 @@ This public repository archives old GitHub Gists, one directory per gist.
 
 Keep the gist's original Git history. Do not copy the files in by hand, squash, or rewrite the original commits; their hashes must stay the same.
 
+The [Archive](.github/workflows/archive.yml) workflow does all of this, including the comments, and opens a pull request:
+
+```bash
+gh workflow run archive.yml -f gist_id=<gist-id> [-f directory=<directory>]
+```
+
+It rejects secret gists; only the user decides whether to make one public. If the leak scan finds something, the pull request says so: check with the user before merging. Merge the pull request with a merge commit, never squash or rebase.
+
+To do it by hand:
+
 1. Fetch the gist into its own branch. Use a short kebab-case directory name, taken from the gist's description or main file.
 
    ```bash
