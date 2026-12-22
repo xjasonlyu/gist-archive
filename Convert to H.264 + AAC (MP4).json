@@ -1,7 +1,7 @@
 {
   "Name": "Convert to H.264 \u002B AAC (MP4)",
   "Type": 0,
-  "Revision": 14,
+  "Revision": 18,
   "Description": "Converts non-H.264 video streams to H.264 and non-AAC audio tracks to AAC. Preserves existing H.264 and AAC streams to avoid unnecessary re-encoding. Standardizes the container to MP4, removes unnecessary metadata, and retains track titles and language tags.",
   "Icon": "fas fa-video:#FF6347",
   "Properties": {
@@ -76,7 +76,7 @@
       "ReadOnly": false,
       "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderExecutor",
       "xPos": 80,
-      "yPos": 1310,
+      "yPos": 1470,
       "Inputs": 1,
       "Outputs": 2,
       "OutputConnections": [
@@ -97,7 +97,7 @@
       "ReadOnly": false,
       "FlowElementUid": "FileFlows.BasicNodes.File.LibraryOutput",
       "xPos": 80,
-      "yPos": 1470,
+      "yPos": 1630,
       "Inputs": 1,
       "Outputs": 1,
       "OutputConnections": [],
@@ -179,7 +179,7 @@
         {
           "Input": 1,
           "Output": 1,
-          "InputNode": "e0c1a188-65fe-4404-90ea-a416dfff901d"
+          "InputNode": "66600317-03d1-4c42-8ff3-e87b3a93f087"
         }
       ],
       "Type": 6,
@@ -231,6 +231,29 @@
       ],
       "Type": 3,
       "Model": {}
+    },
+    {
+      "Uid": "66600317-03d1-4c42-8ff3-e87b3a93f087",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderCustomParameters",
+      "xPos": 80,
+      "yPos": 1310,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "e0c1a188-65fe-4404-90ea-a416dfff901d"
+        }
+      ],
+      "Type": 6,
+      "Model": {
+        "Parameters": "-movflags \u002Bfaststart",
+        "ForceEncode": false,
+        "Name": "",
+        "Color": ""
+      }
     }
   ]
 }
