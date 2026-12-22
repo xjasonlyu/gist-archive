@@ -17,6 +17,8 @@ The [Archive](.github/workflows/archive.yml) workflow does all of this, includin
 gh workflow run archive.yml -f gist_id=<gist-id> [-f directory=<directory>]
 ```
 
+If the directory already holds the gist, the pull request brings in its new commits and comments instead. Pass `directory` when it differs from the gist's description.
+
 It rejects secret gists; only the user decides whether to make one public. If the leak scan finds something, the pull request says so: check with the user before merging. Merge the pull request with a merge commit, never squash or rebase.
 
 To do it by hand:

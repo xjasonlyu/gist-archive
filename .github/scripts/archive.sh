@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
 # Archive a gist on a local gist/<directory> branch, keeping its original commits.
+# If the directory already holds this gist, bring in what is new instead.
 # Run by .github/workflows/archive.yml, which then pushes the branch.
 set -euo pipefail
 export LC_ALL=C
@@ -60,7 +61,6 @@ if [[ -z "$dir" ]]; then
 fi
 [[ "$dir" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] ||
   fail "No usable directory name. Run again with a lowercase, hyphenated 'directory'."
-[[ ! -e "$dir" ]] || fail "The directory $dir already exists. Run again with another 'directory'."
 
 branch="gist/$dir"
 if git ls-remote --exit-code --heads origin "refs/heads/$branch" > /dev/null; then
@@ -75,48 +75,93 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 base="$(git rev-parse HEAD)"
 git fetch --quiet --no-tags "https://gist.github.com/$id.git" HEAD
 head="$(git rev-parse FETCH_HEAD)"
-if git merge-base "$base" "$head" > /dev/null; then
-  fail "The history of this gist is already in this repository."
-fi
-
-# Add one commit on top of the gist that moves its whole tree into the directory.
-tree="$(printf '040000 tree %s\t%s\n' "$(git rev-parse "$head^{tree}")" "$dir" | git mktree)"
-moved="$(git commit-tree "$tree" -p "$head" -m "Move gist files into $dir/")"
-
+archived="$(git merge-base "$base" "$head" || true)" # The last archived gist commit
 source="https://gist.github.com/$GITHUB_REPOSITORY_OWNER/$id"
 git switch --quiet -c "$branch"
-git merge --quiet --no-ff --allow-unrelated-histories "$moved" \
-  -m "Archive gist: $title" \
-  -m "Merge the full history of $source into $dir/."
+
+if [[ ! -e "$dir" ]]; then
+  [[ -z "$archived" ]] ||
+    fail "This gist is already archived in another directory. Run again with that 'directory' to update it."
+  update=false
+  pr_title="Archive gist: $title"
+
+  # Add one commit on top of the gist that moves its whole tree into the directory.
+  tree="$(printf '040000 tree %s\t%s\n' "$(git rev-parse "$head^{tree}")" "$dir" | git mktree)"
+  moved="$(git commit-tree "$tree" -p "$head" -m "Move gist files into $dir/")"
+  git merge --quiet --no-ff --allow-unrelated-histories "$moved" \
+    -m "$pr_title" \
+    -m "Merge the full history of $source into $dir/."
+else
+  # Never mix two gists, or bring back history that was left out on purpose.
+  [[ -n "$archived" ]] ||
+    fail "$dir/ exists, but does not contain the history of this gist. Run again with another 'directory'."
+  same_gist=false
+  while IFS= read -r -d '' file; do
+    [[ ! -e "$dir/$file" ]] || same_gist=true
+  done < <(git ls-tree --name-only -z "$archived")
+  [[ "$same_gist" == true ]] ||
+    fail "$dir/ holds something else. Run again with the 'directory' this gist is archived in."
+  update=true
+  pr_title="Update gist: $title"
+
+  # Merge the new commits as if the gist lived in the directory. This keeps
+  # changes made in this repository, and conflicts if the gist changed them too.
+  if [[ "$archived" != "$head" ]]; then
+    git merge --quiet --no-ff -X subtree="$dir" "$head" \
+      -m "$pr_title" \
+      -m "Merge the new commits of $source into $dir/." ||
+      fail "The new commits conflict with changes made in $dir/. Merge them by hand."
+  fi
+fi
 
 # --- Comments ---
 
 comment_count="$(jq length "$comments")"
 if ((comment_count > 0)); then
-  readme="$dir/README.md"
-  if [[ -n "$(find "$dir" -maxdepth 1 -iname 'README*')" ]]; then
-    readme="$dir/COMMENTS.md"
+  comments_file=README.md
+  if grep -qi '^readme' <<< "$(git ls-tree --name-only "$head")"; then
+    comments_file=COMMENTS.md
   fi
-  [[ ! -e "$readme" ]] || fail "$readme already exists, so the comments have nowhere to go."
-  jq -r --arg title "$title" '
-    "# \($title)\n\n## Comments",
-    (.[] |
-      "\n**\(.user.login // "ghost")**, \(.created_at[:10]):\n",
-      (.body | gsub("\r"; "") | sub("\\s+$"; "") | split("\n")[]
-        | if . == "" then ">" else "> \(.)" end))
-  ' "$comments" > "$readme"
+  if git cat-file -e "$head:$comments_file" 2> /dev/null; then
+    fail "The gist has its own $comments_file, so its comments have nowhere to go."
+  fi
+  readme="$dir/$comments_file"
+  {
+    # Keep whatever stands above the comments in an existing file.
+    if [[ -e "$readme" ]]; then
+      awk '/^## Comments$/ { found = 1; exit } { print } END { if (!found) print "" }' "$readme"
+    else
+      printf '# %s\n\n' "$title"
+    fi
+    echo "## Comments"
+    # Links to the files of this gist become relative links.
+    jq -r --arg source "$source" --slurpfile gist "$gist" '
+      ($gist[0].files | keys | sort_by(-length) | map({
+        file: .,
+        url: "\($source)#file-\(ascii_downcase | gsub("[^a-z0-9_]+"; "-"))"
+      })) as $links |
+      .[] |
+        "\n**\(.user.login // "ghost")**, \(.created_at[:10]):\n",
+        (reduce $links[] as $link (.body; split($link.url) | join($link.file))
+          | gsub("\r"; "") | sub("\\s+$"; "") | split("\n")[]
+          | if . == "" then ">" else "> \(.)" end)
+    ' "$comments"
+  } > "$tmp/comments.md"
+  cat "$tmp/comments.md" > "$readme"
   git add -- "$readme"
-  git commit --quiet -m "Save gist comments for $dir"
+  git diff --cached --quiet || git commit --quiet -m "Save gist comments for $dir"
 fi
 
 # --- Contents table ---
 
+# An existing row stays as it is, since its description may be hand-written.
 row="| [$dir]($dir) | ${title//|/\\|} |"
 DIR="$dir" ROW="$row" awk '
   /^\| \[/ {
     name = $0
     sub(/^\| \[/, "", name)
     sub(/\].*/, "", name)
+    if (name == ENVIRON["DIR"]) done = 1
     if (!done && name > ENVIRON["DIR"]) { print ENVIRON["ROW"]; done = 1 }
     in_table = 1
     print
@@ -131,7 +176,12 @@ DIR="$dir" ROW="$row" awk '
 ' README.md > "$tmp/README.md" || fail "Could not find the Contents table in README.md."
 cat "$tmp/README.md" > README.md
 git add README.md
-git commit --quiet -m "Add $dir to README contents"
+git diff --cached --quiet || git commit --quiet -m "Add $dir to README contents"
+
+if [[ "$(git rev-parse HEAD)" == "$base" ]]; then
+  echo "::notice::$dir/ is already up to date."
+  exit 0
+fi
 
 # --- Leak scan ---
 
@@ -147,10 +197,10 @@ elif ((status != 0)); then
   fail "The leak scan could not run."
 fi
 
-# Files that contain a public IPv4 address in any version. Only a hint.
+# Files that contain a public IPv4 address in any new version. Only a hint.
 # shellcheck disable=SC2016
 ips="$(
-  git rev-list "$head" | xargs -I{} git grep -IowE '([0-9]{1,3}\.){3}[0-9]{1,3}' {} -- |
+  git rev-list "$head" --not "$base" | xargs -I{} git grep -IowE '([0-9]{1,3}\.){3}[0-9]{1,3}' {} -- |
     cut -d: -f2- |
     grep -vE ':(0|10|127|255|169\.254|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9.]+$' |
     sed 's/:[^:]*$//' | sort -u | sed 's/.*/`&`/' | paste -sd, - | sed 's/,/, /g'
@@ -165,17 +215,24 @@ body="$tmp/body.md"
     echo "> The leak scan found possible secrets. See the [workflow log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) before merging, and revoke any that are real."
     echo
   fi
-  echo "Archive $source into \`$dir/\`, with its original commits."
+  if [[ "$update" == true ]]; then
+    echo "Update \`$dir/\` with what is new in $source."
+  else
+    echo "Archive $source into \`$dir/\`, with its original commits."
+  fi
   echo
   echo "- Files:"
   git ls-tree --name-only -z "$head" | while IFS= read -r -d '' file; do
     echo "  - \`$file\`"
   done
-  echo "- Gist commits: $(git rev-list --count "$head")"
+  echo "- New gist commits: $(git rev-list --count "$head" --not "$base")"
   echo "- Comments: $comment_count${readme:+, saved in \`$readme\`}"
-  echo "- Files with public IP addresses in some version: ${ips:-none found}"
+  echo "- Files with public IP addresses in some new version: ${ips:-none found}"
   echo
   echo "Before merging, check every commit for personal data, drop comments that are not useful, and edit the description in the root \`README.md\` if needed."
+  if [[ "$update" == true && -n "${readme:-}" ]]; then
+    echo "All comments are written again, so also check that no manual edits to them are lost."
+  fi
   echo
   echo "> [!IMPORTANT]"
   echo "> Use **Create a merge commit**. Squash and rebase would discard the original gist commits."
@@ -183,6 +240,6 @@ body="$tmp/body.md"
 
 {
   echo "branch=$branch"
-  echo "title=Archive gist: $title"
+  echo "title=$pr_title"
   echo "body_file=$body"
 } >> "$GITHUB_OUTPUT"
