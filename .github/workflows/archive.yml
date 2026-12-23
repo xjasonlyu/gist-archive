@@ -16,8 +16,6 @@ permissions:
   contents: write
   pull-requests: write
 
-concurrency: archive
-
 jobs:
   archive:
     runs-on: ubuntu-latest
