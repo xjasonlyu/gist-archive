@@ -1,0 +1,62 @@
+name: Archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      gist_id:
+        description: Gist ID or URL
+        required: true
+        type: string
+      directory:
+        description: Directory to create or update (default is the gist description in kebab-case)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: archive
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Install the latest gitleaks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh release download --repo gitleaks/gitleaks --pattern '*_linux_x64.tar.gz' --output gitleaks.tar.gz
+          mkdir gitleaks
+          tar -xzf gitleaks.tar.gz -C gitleaks gitleaks
+          gitleaks/gitleaks version
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      # The inputs are read from the event file, not passed through env, because
+      # env values are printed in the public log and would expose the ID of a
+      # secret gist before the script can reject it.
+      - name: Build the archive branch
+        id: archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/archive.sh
+
+      # There is no branch if the archive is already up to date.
+      - name: Create the pull request
+        if: steps.archive.outputs.branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+          BRANCH: ${{ steps.archive.outputs.branch }}
+          TITLE: ${{ steps.archive.outputs.title }}
+          BODY_FILE: ${{ steps.archive.outputs.body_file }}
+        run: |
+          git push origin "HEAD:refs/heads/$BRANCH"
+          gh pr create --base "$BASE" --head "$BRANCH" --title "$TITLE" --body-file "$BODY_FILE"
