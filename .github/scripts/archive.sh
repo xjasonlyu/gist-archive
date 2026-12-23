@@ -15,6 +15,20 @@ input() {
   jq -r --arg name "$1" '.inputs[$name] // "" | tostring' "$GITHUB_EVENT_PATH"
 }
 
+# Save a gist API response to a file. The request is anonymous because the
+# workflow's GITHUB_TOKEN is not allowed to read gists, not even public ones.
+get_gist() {
+  local status
+  status="$(curl -sS --retry 3 -o "$2" -w '%{http_code}' "https://api.github.com/gists/$1")" ||
+    fail "Could not reach the GitHub API."
+  case "$status" in
+    200) ;;
+    403 | 429) fail "GitHub refused to return the gist (HTTP $status), probably because of the rate limit for anonymous requests. Run again later." ;;
+    404) fail "There is no gist with this ID." ;;
+    *) fail "Could not read the gist (HTTP $status)." ;;
+  esac
+}
+
 tmp="${RUNNER_TEMP:-$(mktemp -d)}"
 
 # Accept an ID or any gist URL.
@@ -30,8 +44,17 @@ echo "::add-mask::$id"
 
 gist="$tmp/gist.json"
 comments="$tmp/comments.json"
-gh api "gists/$id" > "$gist"
-gh api --paginate "gists/$id/comments" | jq -s 'add // []' > "$comments"
+get_gist "$id" "$gist"
+
+# Comments come in pages of up to 100.
+echo '[]' > "$comments"
+page=0
+while ((page * 100 == $(jq length "$comments"))); do
+  page=$((page + 1))
+  get_gist "$id/comments?per_page=100&page=$page" "$tmp/page.json"
+  jq -s add "$comments" "$tmp/page.json" > "$tmp/all.json"
+  mv "$tmp/all.json" "$comments"
+done
 
 [[ "$(jq -r '.owner.login // ""' "$gist")" == "$GITHUB_REPOSITORY_OWNER" ]] ||
   fail "This gist does not belong to $GITHUB_REPOSITORY_OWNER."
