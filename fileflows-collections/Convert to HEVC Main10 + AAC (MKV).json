@@ -1,0 +1,234 @@
+{
+  "Name": "Convert to HEVC Main10 \u002B AAC (MKV)",
+  "Type": 0,
+  "Revision": 13,
+  "Description": "Converts non-HEVC video streams to HEVC Main10 and non-AAC audio tracks to AAC. Preserves existing HEVC and AAC streams to avoid unnecessary re-encoding. Standardizes the container to MKV, removes unnecessary metadata, and retains track titles and language tags.",
+  "Icon": "fas fa-video:#FF6347",
+  "Properties": {
+    "Fields": [],
+    "Variables": {}
+  },
+  "Parts": [
+    {
+      "Uid": "638762a9-87d8-48bc-a718-a0dea9776b66",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.VideoFile",
+      "xPos": 80,
+      "yPos": 30,
+      "Inputs": 0,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "e96dd6fd-8458-4b90-b3e7-70f724074603"
+        }
+      ],
+      "ErrorConnection": {
+        "Input": 1,
+        "Output": -1,
+        "InputNode": "e96dd6fd-8458-4b90-b3e7-70f724074603"
+      },
+      "Type": 0
+    },
+    {
+      "Uid": "e96dd6fd-8458-4b90-b3e7-70f724074603",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderStart",
+      "xPos": 80,
+      "yPos": 190,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "a4440e95-6931-48e9-bdaa-f16b9746e7a5"
+        }
+      ],
+      "Type": 4
+    },
+    {
+      "Uid": "1c5e2fa3-3544-40ed-a827-8392290b8f99",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderVideoEncode",
+      "xPos": 110,
+      "yPos": 510,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "d51875b7-08c4-410e-9525-7cd75e6adf6e"
+        }
+      ],
+      "Type": 6,
+      "Model": {
+        "Codec": "h265 10BIT",
+        "Encoder": "",
+        "Quality": 18,
+        "Speed": "slow"
+      }
+    },
+    {
+      "Uid": "4be1b2e4-6102-4c9b-8d9c-5684dc32ab69",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderExecutor",
+      "xPos": 80,
+      "yPos": 1310,
+      "Inputs": 1,
+      "Outputs": 2,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "4ec99717-0743-45f4-916d-06d44c3bf1e9"
+        }
+      ],
+      "Type": 5,
+      "Model": {
+        "HardwareDecoding": "auto",
+        "Strictness": "experimental"
+      }
+    },
+    {
+      "Uid": "4ec99717-0743-45f4-916d-06d44c3bf1e9",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.BasicNodes.File.LibraryOutput",
+      "xPos": 80,
+      "yPos": 1470,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [],
+      "Type": 2,
+      "Model": {}
+    },
+    {
+      "Uid": "d51875b7-08c4-410e-9525-7cd75e6adf6e",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderAudioConvert",
+      "xPos": 80,
+      "yPos": 670,
+      "Inputs": 1,
+      "Outputs": 2,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 2,
+          "InputNode": "44ddeb63-2320-44ba-88a6-1be784c727b8"
+        },
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "44ddeb63-2320-44ba-88a6-1be784c727b8"
+        }
+      ],
+      "Type": 6,
+      "Model": {
+        "Codec": "aac",
+        "PcmFormat": "pcm_s16le",
+        "Channels": 0,
+        "Bitrate": 1,
+        "BitratePerChannel": false,
+        "SampleRate": 1,
+        "CustomTrackSelection": true,
+        "TrackSelectionOptions": [
+          {
+            "key": "Codec",
+            "value": "!aac"
+          }
+        ]
+      }
+    },
+    {
+      "Uid": "81a695df-de92-4ca6-b68e-bfb3aae347b5",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderMetadataRemover",
+      "xPos": 80,
+      "yPos": 990,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "10889469-e81f-497b-85e5-ae83ad9a11c6"
+        }
+      ],
+      "Type": 6,
+      "Model": {
+        "Video": true,
+        "Audio": true,
+        "Subtitle": true,
+        "RemoveImages": false,
+        "RemoveTitle": false,
+        "RemoveLanguage": false,
+        "RemoveAdditionalMetadata": true
+      }
+    },
+    {
+      "Uid": "10889469-e81f-497b-85e5-ae83ad9a11c6",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderDisableFileFlowsMetadata",
+      "xPos": 80,
+      "yPos": 1150,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "4be1b2e4-6102-4c9b-8d9c-5684dc32ab69"
+        }
+      ],
+      "Type": 6,
+      "Model": {
+        "Disable": true,
+        "Name": "",
+        "Color": ""
+      }
+    },
+    {
+      "Uid": "44ddeb63-2320-44ba-88a6-1be784c727b8",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderRemuxToMkv",
+      "xPos": 80,
+      "yPos": 830,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "81a695df-de92-4ca6-b68e-bfb3aae347b5"
+        }
+      ],
+      "Type": 6,
+      "Model": {}
+    },
+    {
+      "Uid": "a4440e95-6931-48e9-bdaa-f16b9746e7a5",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.VideoIsHevc",
+      "xPos": 80,
+      "yPos": 350,
+      "Inputs": 1,
+      "Outputs": 2,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 2,
+          "InputNode": "1c5e2fa3-3544-40ed-a827-8392290b8f99"
+        },
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "d51875b7-08c4-410e-9525-7cd75e6adf6e"
+        }
+      ],
+      "Type": 3,
+      "Model": {}
+    }
+  ]
+}
