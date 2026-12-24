@@ -16,6 +16,7 @@ This repository contains archived scripts and code snippets from my old GitHub G
 | [cloudflare-ddns](cloudflare-ddns) | Update Cloudflare DNS records with the current public IP |
 | [cloudflare-worker-snippets](cloudflare-worker-snippets) | Cloudflare Worker that triggers a GitHub Actions workflow on a schedule |
 | [concat-videos](concat-videos) | Concatenate videos losslessly with ffmpeg |
+| [fileflows-collections](fileflows-collections) | FileFlows Collections |
 | [fuck-cyjc](fuck-cyjc) | Auto-watch script for an online entrepreneurship course |
 | [hackergame2019-python](hackergame2019-python) | Write-up for the Python challenge in USTC Hackergame 2019 |
 | [hdoj-acmer](hdoj-acmer) | Copy accepted solutions between HDU Online Judge accounts |

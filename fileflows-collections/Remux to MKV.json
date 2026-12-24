@@ -1,0 +1,170 @@
+{
+  "Name": "Remux to MKV",
+  "Type": 0,
+  "Revision": 7,
+  "Description": "Remuxes the video to MKV without re-encoding.",
+  "Icon": "fas fa-video",
+  "Properties": {
+    "Fields": [],
+    "Variables": {}
+  },
+  "Parts": [
+    {
+      "Uid": "c9e44e81-26d3-4890-881b-aef71269f76c",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.VideoFile",
+      "xPos": 110,
+      "yPos": 30,
+      "Inputs": 0,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "1b245127-bf86-4c6b-a281-7b88ea5c5b3c"
+        }
+      ],
+      "Type": 0
+    },
+    {
+      "Uid": "e386b113-83e7-4f22-aef4-877d34977775",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.BasicNodes.File.LibraryOutput",
+      "xPos": 110,
+      "yPos": 1150,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [],
+      "Type": 2,
+      "Model": {}
+    },
+    {
+      "Uid": "1b245127-bf86-4c6b-a281-7b88ea5c5b3c",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderStart",
+      "xPos": 110,
+      "yPos": 190,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "06be1130-68aa-42eb-967d-e0b1e2afa36e"
+        }
+      ],
+      "Type": 4,
+      "Model": {}
+    },
+    {
+      "Uid": "f104d565-73d4-4631-ac7c-6fd98c4f6cbd",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderExecutor",
+      "xPos": 110,
+      "yPos": 990,
+      "Inputs": 1,
+      "Outputs": 2,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "e386b113-83e7-4f22-aef4-877d34977775"
+        }
+      ],
+      "Type": 5,
+      "Model": {
+        "HardwareDecoding": false,
+        "Strictness": "experimental",
+        "KeepModel": false,
+        "RefreshMetadata": true
+      }
+    },
+    {
+      "Uid": "06be1130-68aa-42eb-967d-e0b1e2afa36e",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderRemuxToMkv",
+      "xPos": 110,
+      "yPos": 350,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "4f415ff2-3f71-41b7-abde-31e4b0c48577"
+        }
+      ],
+      "Type": 6,
+      "Model": {}
+    },
+    {
+      "Uid": "4f415ff2-3f71-41b7-abde-31e4b0c48577",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.VideoHasCodec",
+      "xPos": 110,
+      "yPos": 510,
+      "Inputs": 1,
+      "Outputs": 2,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "b236330c-6350-42ba-88bc-697273e406bc"
+        },
+        {
+          "Input": 1,
+          "Output": 2,
+          "InputNode": "d4d6c811-fa40-4361-8a18-93e4c4a64eed"
+        }
+      ],
+      "Type": 3,
+      "Model": {
+        "Codec": "mpeg4",
+        "CheckDeleted": false
+      }
+    },
+    {
+      "Uid": "b236330c-6350-42ba-88bc-697273e406bc",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderCustomParameters",
+      "xPos": 80,
+      "yPos": 670,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "d4d6c811-fa40-4361-8a18-93e4c4a64eed"
+        }
+      ],
+      "Type": 6,
+      "Model": {
+        "Parameters": "-bsf:v:0 mpeg4_unpack_bframes",
+        "ForceEncode": true
+      }
+    },
+    {
+      "Uid": "d4d6c811-fa40-4361-8a18-93e4c4a64eed",
+      "ReadOnly": false,
+      "FlowElementUid": "FileFlows.VideoNodes.FfmpegBuilderNodes.FfmpegBuilderDisableFileFlowsMetadata",
+      "xPos": 110,
+      "yPos": 830,
+      "Inputs": 1,
+      "Outputs": 1,
+      "OutputConnections": [
+        {
+          "Input": 1,
+          "Output": 1,
+          "InputNode": "f104d565-73d4-4631-ac7c-6fd98c4f6cbd"
+        }
+      ],
+      "Type": 6,
+      "Model": {
+        "Disable": true,
+        "Name": "",
+        "Color": ""
+      }
+    }
+  ]
+}
